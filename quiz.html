@@ -26,13 +26,15 @@ button.big:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(59,39,64,.18
 .primary{background:linear-gradient(160deg,#8f6ce0,var(--purple-d))}
 .ok{background:linear-gradient(160deg,#37c98a,#1b7f57)}
 .no{background:linear-gradient(160deg,#f08a8a,#c94242)}
-.ghost{background:#fff;color:var(--ink);box-shadow:0 6px 0 rgba(59,39,64,.12)}
+button.big.ghost{background:#fff;color:var(--ink);box-shadow:0 6px 0 rgba(59,39,64,.12)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .bar{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .chip{background:#fff;border-radius:999px;padding:8px 16px;font-weight:900;font-size:1.05rem;
 box-shadow:0 4px 12px rgba(59,39,64,.1)}
 .chip.score{color:#b8860b}
 .chip.prog{color:var(--purple-d)}
+.exitb{border:0;font:inherit;font-weight:900;font-size:1.15rem;color:#9b8bb8;background:#fff;
+border-radius:999px;width:46px;height:46px;line-height:1;box-shadow:0 4px 12px rgba(59,39,64,.1);cursor:pointer;padding:0}
 .pbar{height:12px;border-radius:99px;background:#fff;overflow:hidden;box-shadow:inset 0 1px 3px rgba(59,39,64,.12)}
 .pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8f6ce0,#37c98a);
 transition:width .3s}
@@ -72,6 +74,7 @@ opacity:0;pointer-events:none;transform:scale(.8);transition:opacity .18s,transf
     <div class="bar">
       <div class="chip score">⭐ <span id="score">٠</span></div>
       <div class="chip prog">سؤال <span id="idx">١</span> من <span id="total">٤٠</span></div>
+      <button id="exit" class="exitb" type="button" aria-label="رجوع">✕</button>
     </div>
     <div class="pbar"><i id="pfill"></i></div>
 
@@ -199,6 +202,7 @@ $('wrong').addEventListener('click',wrong);
 $('next').addEventListener('click',nextQ);
 $('again').addEventListener('click',start);
 $('back').addEventListener('click',backToGames);
+$('exit').addEventListener('click',backToGames);
 document.addEventListener('keydown',function(e){
   if(!$('quiz').classList.contains('show'))return;
   if(e.key==='ArrowRight'||e.key==='1')correct();
