@@ -1,15 +1,24 @@
 (function(){
   var frame=document.getElementById('game');
+  var load=document.getElementById('load');
+  function showLoad(on){ if(load) load.hidden=!on; }
   function openGame(path){
     document.body.classList.add('playing');
-    fetch(path,{cache:'force-cache'}).then(function(r){return r.text()}).then(function(html){
-      frame.srcdoc=html;
-    }).catch(function(){ frame.src=path; });
+    frame.removeAttribute('srcdoc');
+    showLoad(true);
+    var cached=('caches' in window)?caches.open('alaab-v1').then(function(c){return c.match(path)}).catch(function(){return null}):Promise.resolve(null);
+    cached.then(function(hit){
+      if(hit){return hit.text().then(function(t){frame.srcdoc=t;}).catch(function(){frame.src=path;});}
+      frame.src=path;
+    });
   }
   function closeGame(){
     document.body.classList.remove('playing');
     frame.removeAttribute('srcdoc');
+    frame.removeAttribute('src');
+    showLoad(false);
   }
+  frame.addEventListener('load',function(){showLoad(false);});
   function route(){
     var h=location.hash;
     if(h==='#mona')openGame('/alaab/');
