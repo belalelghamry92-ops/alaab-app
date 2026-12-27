@@ -35,6 +35,8 @@
     if(h==='#mona')openGame('/alaab/');
     else if(h==='#bayan')openGame('/bayan/');
     else if(h==='#quiz')openGame('quiz.html');
+    else if(h==='#maryam')openGame('maryam.html');
+    else if(h==='#camellia')openGame('camellia.html');
     else closeGame();
   }
   Array.prototype.forEach.call(document.querySelectorAll('a.card'),function(a){
