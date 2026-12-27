@@ -6,11 +6,22 @@
     document.body.classList.add('playing');
     frame.removeAttribute('srcdoc');
     showLoad(true);
-    var cached=('caches' in window)?caches.match(path).catch(function(){return null}):Promise.resolve(null);
-    cached.then(function(hit){
-      if(hit){return hit.text().then(function(t){frame.srcdoc=t;}).catch(function(){frame.src=path;});}
-      frame.src=path;
-    });
+    function fromCache(){
+      if(!('caches' in window))return Promise.reject();
+      return caches.match(path).then(function(hit){
+        if(!hit)throw new Error('miss');
+        return hit.text().then(function(t){frame.srcdoc=t;});
+      });
+    }
+    function fromNet(){
+      return fetch(path,{cache:'no-store'}).then(function(r){
+        if(!r||!r.ok)throw new Error('bad');
+        return r.clone().text().then(function(t){frame.srcdoc=t;});
+      });
+    }
+    var online=navigator.onLine!==false;
+    (online?fromNet().catch(fromCache):fromCache().catch(fromNet))
+      .catch(function(){frame.src=path;});
   }
   function closeGame(){
     document.body.classList.remove('playing');
