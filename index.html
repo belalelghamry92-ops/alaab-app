@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ألعابنا</title>
+<meta name="theme-color" content="#ff8fab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--ink:#3b2740}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;color:var(--ink);
+background:linear-gradient(160deg,#fff6e6,#ffe7f2);min-height:100dvh;text-align:center;overflow-x:hidden}
+.wrap{max-width:480px;margin:0 auto;padding:16px;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+h1{margin:0;font-size:2rem}
+.sub{margin:4px 0 18px;opacity:.7}
+a.card{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;border-radius:24px;
+padding:16px;margin-bottom:14px;box-shadow:0 10px 20px rgba(59,39,64,.18)}
+.mona{background:linear-gradient(150deg,#2fb37a,#1b7f57)}
+.bayan{background:linear-gradient(150deg,#f06aa8,#b32f74)}
+.art{flex:0 0 76px;width:76px;height:76px;border-radius:20px;background:rgba(255,255,255,.22);
+display:grid;place-items:center;font-size:1.4rem;font-weight:800}
+.txt{flex:1;text-align:start}
+.txt b{display:block;font-size:1.5rem}
+.txt span{display:block;font-size:.95rem;opacity:.92}
+button#install{width:100%;border:0;border-radius:18px;padding:15px;font:inherit;font-weight:800;
+font-size:1.1rem;background:#3b2740;color:#fff;margin-top:6px}
+button#install[hidden]{display:none}
+.net{margin-top:12px;font-weight:700;color:#1b7f57;min-height:1.2em;opacity:0}
+.net.on{opacity:1}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;display:none;z-index:10}
+body.playing #game{display:block}
+body.playing .wrap{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ألعابنا</h1>
+  <p class="sub">اختار اللعبة يا شاطر</p>
+  <a class="card mona" href="#mona" data-g="/alaab/">
+    <span class="art">١٢٣</span>
+    <span class="txt"><b>لعبة منى</b><span>ألعاب الشاطرين — كروت وعدّ وأصوات</span></span>
+  </a>
+  <a class="card bayan" href="#bayan" data-g="/bayan/">
+    <span class="art">🐱</span>
+    <span class="txt"><b>لعبة بيان</b><span>مين صوته كده؟ — الحيوانات وأصواتها</span></span>
+  </a>
+  <button id="install" hidden>تثبيت التطبيق على الموبايل</button>
+  <p id="net" class="net"></p>
+</div>
+<iframe id="game" title="لعبة"></iframe>
+<script src="app.js"></script>
+</body>
+</html>
