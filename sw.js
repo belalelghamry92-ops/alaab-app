@@ -1,9 +1,15 @@
-const CACHE='alaab-v4';
+const CACHE='alaab-v5';
 const SHELL=['./','index.html','quiz.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','app.js'];
 const GAMES=['/alaab/','/bayan/'];
 
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.concat(GAMES))).then(()=>self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c=>
+    Promise.all(SHELL.concat(GAMES).map(function(u){
+      return fetch(new Request(u,{cache:'reload'})).then(function(r){
+        if(r&&r.ok)return c.put(u,r);
+      }).catch(function(){});
+    }))
+  ).then(()=>self.skipWaiting()));
 });
 
 self.addEventListener('activate',e=>{
@@ -39,7 +45,7 @@ self.addEventListener('fetch',e=>{
     }
 
     try{
-      const res=await fetch(req);
+      const res=await fetch(url.href,{cache:'no-store',credentials:'same-origin'});
       if(res&&res.ok&&res.type==='basic')cache.put(req,res.clone());
       return res;
     }catch(err){
