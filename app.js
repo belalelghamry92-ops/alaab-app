@@ -6,7 +6,7 @@
     document.body.classList.add('playing');
     frame.removeAttribute('srcdoc');
     showLoad(true);
-    var cached=('caches' in window)?caches.open('alaab-v1').then(function(c){return c.match(path)}).catch(function(){return null}):Promise.resolve(null);
+    var cached=('caches' in window)?caches.match(path).catch(function(){return null}):Promise.resolve(null);
     cached.then(function(hit){
       if(hit){return hit.text().then(function(t){frame.srcdoc=t;}).catch(function(){frame.src=path;});}
       frame.src=path;
