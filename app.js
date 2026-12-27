@@ -2,6 +2,10 @@
   var frame=document.getElementById('game');
   var load=document.getElementById('load');
   function showLoad(on){ if(load) load.hidden=!on; }
+  function withBase(html,path){
+    if(path && path.charAt(0)==='/') return html.replace(/<head(\s[^>]*)?>/i,function(m){return m+'<base href="'+path+'">';});
+    return html;
+  }
   function openGame(path){
     document.body.classList.add('playing');
     frame.removeAttribute('srcdoc');
@@ -10,13 +14,13 @@
       if(!('caches' in window))return Promise.reject();
       return caches.match(path).then(function(hit){
         if(!hit)throw new Error('miss');
-        return hit.text().then(function(t){frame.srcdoc=t;});
+        return hit.text().then(function(t){frame.srcdoc=withBase(t,path);});
       });
     }
     function fromNet(){
       return fetch(path,{cache:'no-store'}).then(function(r){
         if(!r||!r.ok)throw new Error('bad');
-        return r.clone().text().then(function(t){frame.srcdoc=t;});
+        return r.clone().text().then(function(t){frame.srcdoc=withBase(t,path);});
       });
     }
     var online=navigator.onLine!==false;
@@ -33,6 +37,7 @@
   function route(){
     var h=location.hash;
     if(h==='#mona')openGame('/alaab/');
+    else if(h==='#mona-ucmas')openGame('/mona/');
     else if(h==='#bayan')openGame('/bayan/');
     else if(h==='#quiz')openGame('quiz.html');
     else closeGame();
