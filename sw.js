@@ -1,5 +1,5 @@
 const CACHE='alaab-v1';
-const ASSETS=['./','index.html','manifest.webmanifest','icon.svg','app.js',
+const ASSETS=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','app.js',
   '/alaab/','/bayan/'];
 
 self.addEventListener('install',e=>{
