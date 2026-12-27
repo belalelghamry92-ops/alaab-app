@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اختبار جزء عم</title>
+<meta name="theme-color" content="#7b5cd6">
+<style>
+:root{--ink:#3b2740;--purple:#7b5cd6;--purple-d:#5b3aa8;--green:#22a06b;--red:#e05b5b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic","Traditional Arabic",sans-serif;color:var(--ink);
+background:linear-gradient(160deg,#fff6e6,#ffe7f2 55%,#eee4ff);min-height:100dvh;text-align:center;overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom));min-height:100dvh;
+display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;justify-content:center;gap:12px}
+.screen.show{display:flex}
+.hero{font-size:3.4rem;line-height:1}
+h1{margin:0;font-size:clamp(1.7rem,7vw,2.2rem)}
+.sub{margin:0;font-size:1.15rem;font-weight:800;color:var(--purple-d)}
+.hint{margin:4px 0 0;font-size:1rem;line-height:1.8;opacity:.85}
+.best{margin:2px 0 0;font-weight:800;color:var(--green);min-height:1.3em;font-size:1rem}
+button.big{width:100%;border:0;border-radius:22px;padding:20px 14px;font:inherit;font-weight:900;
+font-size:1.35rem;color:#fff;box-shadow:0 8px 0 rgba(59,39,64,.18);cursor:pointer;transition:transform .08s,box-shadow .08s}
+button.big:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(59,39,64,.18)}
+.primary{background:linear-gradient(160deg,#8f6ce0,var(--purple-d))}
+.ok{background:linear-gradient(160deg,#37c98a,#1b7f57)}
+.no{background:linear-gradient(160deg,#f08a8a,#c94242)}
+.ghost{background:#fff;color:var(--ink);box-shadow:0 6px 0 rgba(59,39,64,.12)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.chip{background:#fff;border-radius:999px;padding:8px 16px;font-weight:900;font-size:1.05rem;
+box-shadow:0 4px 12px rgba(59,39,64,.1)}
+.chip.score{color:#b8860b}
+.chip.prog{color:var(--purple-d)}
+.pbar{height:12px;border-radius:99px;background:#fff;overflow:hidden;box-shadow:inset 0 1px 3px rgba(59,39,64,.12)}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8f6ce0,#37c98a);
+transition:width .3s}
+.card{background:#fff;border-radius:28px;padding:18px 16px 20px;box-shadow:0 12px 26px rgba(59,39,64,.14);
+display:flex;flex-direction:column;gap:10px;min-height:210px;justify-content:center}
+.surah{display:inline-block;align-self:center;background:#f0e9ff;color:var(--purple-d);font-weight:900;
+border-radius:999px;padding:6px 18px;font-size:1.05rem}
+.ayah{font-size:clamp(1.75rem,7.6vw,2.6rem);line-height:2;font-weight:700;word-spacing:.06em}
+.dots{color:#b9a6e6;font-weight:900;letter-spacing:.1em}
+.blank{margin-top:2px;font-size:1.05rem;font-weight:800;color:#9b8bb8}
+.answer{display:none;background:#fff8e1;border:2px dashed #f0c36d;border-radius:22px;padding:14px 14px 16px;text-align:start}
+.answer.show{display:block}
+.alabel{font-size:.95rem;font-weight:900;color:#a97a12;margin-bottom:6px;text-align:center}
+.afull{font-size:clamp(1.4rem,6.2vw,2rem);line-height:1.95;font-weight:700;text-align:center}
+.toast{position:fixed;inset-inline:0;top:38%;margin:auto;width:max-content;max-width:80vw;padding:14px 26px;
+border-radius:20px;background:rgba(34,160,107,.96);color:#fff;font-size:1.6rem;font-weight:900;
+opacity:0;pointer-events:none;transform:scale(.8);transition:opacity .18s,transform .18s;z-index:20}
+.toast.show{opacity:1;transform:scale(1)}
+.score-big{margin:0;font-size:clamp(2.4rem,14vw,3.6rem);font-weight:900;color:var(--purple-d)}
+.msg{margin:0;font-size:1.2rem;font-weight:800;line-height:1.7}
+@media(min-height:760px){.card{min-height:250px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <section id="start" class="screen show">
+    <div class="hero">📖</div>
+    <h1>اختبار جزء عم</h1>
+    <p class="sub">٤٠ سؤال · كمّلي الآية</p>
+    <p class="hint">بابا يقرأ أول الآية واسم السورة…<br>ومنى تكمّل بصوتها.<br>صح = نقطة ⭐ · غلط = نشوف الآية كاملة</p>
+    <button id="go" class="big primary">يلا نبدأ</button>
+    <p id="best" class="best"></p>
+  </section>
+
+  <section id="quiz" class="screen">
+    <div class="bar">
+      <div class="chip score">⭐ <span id="score">٠</span></div>
+      <div class="chip prog">سؤال <span id="idx">١</span> من <span id="total">٤٠</span></div>
+    </div>
+    <div class="pbar"><i id="pfill"></i></div>
+
+    <div class="card">
+      <div class="surah" id="surah"></div>
+      <div class="ayah"><span id="startTxt"></span> <span class="dots">…</span></div>
+      <div class="blank">كمّلي الآية 🎤</div>
+    </div>
+
+    <div id="answer" class="answer">
+      <div class="alabel">الآية كاملة</div>
+      <div class="afull" id="fullTxt"></div>
+    </div>
+
+    <div class="btns" id="judge">
+      <button id="right" class="big ok">صح ✔</button>
+      <button id="wrong" class="big no">غلط ✘</button>
+    </div>
+    <button id="next" class="big primary" hidden>التالي ➡</button>
+    <div id="toast" class="toast">برافو! 🌟</div>
+  </section>
+
+  <section id="end" class="screen">
+    <div class="hero">🎉</div>
+    <h1>خلصنا!</h1>
+    <p class="score-big"><span id="final">٠</span> / <span id="fmax">٤٠</span></p>
+    <p id="msg" class="msg"></p>
+    <button id="again" class="big primary">ابدأ من جديد</button>
+    <button id="back" class="big ghost">رجوع للألعاب</button>
+  </section>
+
+</main>
+<script>
+var QS = [{"s":78,"a":6,"surah":"سُورَةُ النَّبَإِ","surah_en":"An-Naba","start":"أَلَمْ نَجْعَلِ","rest":"ٱلْأَرْضَ مِهَٰدًۭا","full":"أَلَمْ نَجْعَلِ ٱلْأَرْضَ مِهَٰدًۭا","words":4,"hidden":2},{"s":79,"a":6,"surah":"سُورَةُ النَّازِعَاتِ","surah_en":"An-Naazi'aat","start":"يَوْمَ تَرْجُفُ","rest":"ٱلرَّاجِفَةُ","full":"يَوْمَ تَرْجُفُ ٱلرَّاجِفَةُ","words":3,"hidden":1},{"s":80,"a":24,"surah":"سُورَةُ عَبَسَ","surah_en":"Abasa","start":"فَلْيَنظُرِ ٱلْإِنسَٰنُ","rest":"إِلَىٰ طَعَامِهِۦٓ","full":"فَلْيَنظُرِ ٱلْإِنسَٰنُ إِلَىٰ طَعَامِهِۦٓ","words":4,"hidden":2},{"s":81,"a":1,"surah":"سُورَةُ التَّكۡوِيرِ","surah_en":"At-Takwir","start":"إِذَا ٱلشَّمْسُ","rest":"كُوِّرَتْ","full":"إِذَا ٱلشَّمْسُ كُوِّرَتْ","words":3,"hidden":1},{"s":82,"a":1,"surah":"سُورَةُ الانفِطَارِ","surah_en":"Al-Infitaar","start":"إِذَا ٱلسَّمَآءُ","rest":"ٱنفَطَرَتْ","full":"إِذَا ٱلسَّمَآءُ ٱنفَطَرَتْ","words":3,"hidden":1},{"s":83,"a":1,"surah":"سُورَةُ المُطَفِّفِينَ","surah_en":"Al-Mutaffifin","start":"وَيْلٌۭ","rest":"لِّلْمُطَفِّفِينَ","full":"وَيْلٌۭ لِّلْمُطَفِّفِينَ","words":2,"hidden":1},{"s":84,"a":1,"surah":"سُورَةُ الانشِقَاقِ","surah_en":"Al-Inshiqaaq","start":"إِذَا ٱلسَّمَآءُ","rest":"ٱنشَقَّتْ","full":"إِذَا ٱلسَّمَآءُ ٱنشَقَّتْ","words":3,"hidden":1},{"s":85,"a":1,"surah":"سُورَةُ البُرُوجِ","surah_en":"Al-Burooj","start":"وَٱلسَّمَآءِ ذَاتِ","rest":"ٱلْبُرُوجِ","full":"وَٱلسَّمَآءِ ذَاتِ ٱلْبُرُوجِ","words":3,"hidden":1},{"s":86,"a":1,"surah":"سُورَةُ الطَّارِقِ","surah_en":"At-Taariq","start":"وَٱلسَّمَآءِ","rest":"وَٱلطَّارِقِ","full":"وَٱلسَّمَآءِ وَٱلطَّارِقِ","words":2,"hidden":1},{"s":87,"a":1,"surah":"سُورَةُ الأَعۡلَىٰ","surah_en":"Al-A'laa","start":"سَبِّحِ ٱسْمَ","rest":"رَبِّكَ ٱلْأَعْلَى","full":"سَبِّحِ ٱسْمَ رَبِّكَ ٱلْأَعْلَى","words":4,"hidden":2},{"s":88,"a":1,"surah":"سُورَةُ الغَاشِيَةِ","surah_en":"Al-Ghaashiya","start":"هَلْ أَتَىٰكَ","rest":"حَدِيثُ ٱلْغَٰشِيَةِ","full":"هَلْ أَتَىٰكَ حَدِيثُ ٱلْغَٰشِيَةِ","words":4,"hidden":2},{"s":89,"a":27,"surah":"سُورَةُ الفَجۡرِ","surah_en":"Al-Fajr","start":"يَٰٓأَيَّتُهَا ٱلنَّفْسُ","rest":"ٱلْمُطْمَئِنَّةُ","full":"يَٰٓأَيَّتُهَا ٱلنَّفْسُ ٱلْمُطْمَئِنَّةُ","words":3,"hidden":1},{"s":90,"a":8,"surah":"سُورَةُ البَلَدِ","surah_en":"Al-Balad","start":"أَلَمْ نَجْعَل","rest":"لَّهُۥ عَيْنَيْنِ","full":"أَلَمْ نَجْعَل لَّهُۥ عَيْنَيْنِ","words":4,"hidden":2},{"s":91,"a":1,"surah":"سُورَةُ الشَّمۡسِ","surah_en":"Ash-Shams","start":"وَٱلشَّمْسِ","rest":"وَضُحَىٰهَا","full":"وَٱلشَّمْسِ وَضُحَىٰهَا","words":2,"hidden":1},{"s":92,"a":1,"surah":"سُورَةُ اللَّيۡلِ","surah_en":"Al-Lail","start":"وَٱلَّيْلِ إِذَا","rest":"يَغْشَىٰ","full":"وَٱلَّيْلِ إِذَا يَغْشَىٰ","words":3,"hidden":1},{"s":93,"a":3,"surah":"سُورَةُ الضُّحَىٰ","surah_en":"Ad-Dhuhaa","start":"مَا وَدَّعَكَ رَبُّكَ","rest":"وَمَا قَلَىٰ","full":"مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ","words":5,"hidden":2},{"s":94,"a":5,"surah":"سُورَةُ الشَّرۡحِ","surah_en":"Ash-Sharh","start":"فَإِنَّ مَعَ","rest":"ٱلْعُسْرِ يُسْرًا","full":"فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا","words":4,"hidden":2},{"s":95,"a":1,"surah":"سُورَةُ التِّينِ","surah_en":"At-Tin","start":"وَٱلتِّينِ","rest":"وَٱلزَّيْتُونِ","full":"وَٱلتِّينِ وَٱلزَّيْتُونِ","words":2,"hidden":1},{"s":96,"a":1,"surah":"سُورَةُ العَلَقِ","surah_en":"Al-Alaq","start":"ٱقْرَأْ بِٱسْمِ رَبِّكَ","rest":"ٱلَّذِى خَلَقَ","full":"ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ","words":5,"hidden":2},{"s":97,"a":1,"surah":"سُورَةُ القَدۡرِ","surah_en":"Al-Qadr","start":"إِنَّآ أَنزَلْنَٰهُ فِى","rest":"لَيْلَةِ ٱلْقَدْرِ","full":"إِنَّآ أَنزَلْنَٰهُ فِى لَيْلَةِ ٱلْقَدْرِ","words":5,"hidden":2},{"s":98,"a":3,"surah":"سُورَةُ البَيِّنَةِ","surah_en":"Al-Bayyina","start":"فِيهَا كُتُبٌۭ","rest":"قَيِّمَةٌۭ","full":"فِيهَا كُتُبٌۭ قَيِّمَةٌۭ","words":3,"hidden":1},{"s":99,"a":1,"surah":"سُورَةُ الزَّلۡزَلَةِ","surah_en":"Az-Zalzala","start":"إِذَا زُلْزِلَتِ","rest":"ٱلْأَرْضُ زِلْزَالَهَا","full":"إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا","words":4,"hidden":2},{"s":100,"a":1,"surah":"سُورَةُ العَادِيَاتِ","surah_en":"Al-Aadiyaat","start":"وَٱلْعَٰدِيَٰتِ","rest":"ضَبْحًۭا","full":"وَٱلْعَٰدِيَٰتِ ضَبْحًۭا","words":2,"hidden":1},{"s":101,"a":4,"surah":"سُورَةُ القَارِعَةِ","surah_en":"Al-Qaari'a","start":"يَوْمَ يَكُونُ ٱلنَّاسُ","rest":"كَٱلْفَرَاشِ ٱلْمَبْثُوثِ","full":"يَوْمَ يَكُونُ ٱلنَّاسُ كَٱلْفَرَاشِ ٱلْمَبْثُوثِ","words":5,"hidden":2},{"s":102,"a":1,"surah":"سُورَةُ التَّكَاثُرِ","surah_en":"At-Takaathur","start":"أَلْهَىٰكُمُ","rest":"ٱلتَّكَاثُرُ","full":"أَلْهَىٰكُمُ ٱلتَّكَاثُرُ","words":2,"hidden":1},{"s":103,"a":2,"surah":"سُورَةُ العَصۡرِ","surah_en":"Al-Asr","start":"إِنَّ ٱلْإِنسَٰنَ","rest":"لَفِى خُسْرٍ","full":"إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ","words":4,"hidden":2},{"s":104,"a":1,"surah":"سُورَةُ الهُمَزَةِ","surah_en":"Al-Humaza","start":"وَيْلٌۭ لِّكُلِّ","rest":"هُمَزَةٍۢ لُّمَزَةٍ","full":"وَيْلٌۭ لِّكُلِّ هُمَزَةٍۢ لُّمَزَةٍ","words":4,"hidden":2},{"s":105,"a":1,"surah":"سُورَةُ الفِيلِ","surah_en":"Al-Fil","start":"أَلَمْ تَرَ كَيْفَ فَعَلَ","rest":"رَبُّكَ بِأَصْحَٰبِ ٱلْفِيلِ","full":"أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَٰبِ ٱلْفِيلِ","words":7,"hidden":3},{"s":106,"a":1,"surah":"سُورَةُ قُرَيۡشٍ","surah_en":"Quraish","start":"لِإِيلَٰفِ","rest":"قُرَيْشٍ","full":"لِإِيلَٰفِ قُرَيْشٍ","words":2,"hidden":1},{"s":107,"a":1,"surah":"سُورَةُ المَاعُونِ","surah_en":"Al-Maa'un","start":"أَرَءَيْتَ ٱلَّذِى","rest":"يُكَذِّبُ بِٱلدِّينِ","full":"أَرَءَيْتَ ٱلَّذِى يُكَذِّبُ بِٱلدِّينِ","words":4,"hidden":2},{"s":108,"a":1,"surah":"سُورَةُ الكَوۡثَرِ","surah_en":"Al-Kawthar","start":"إِنَّآ أَعْطَيْنَٰكَ","rest":"ٱلْكَوْثَرَ","full":"إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ","words":3,"hidden":1},{"s":109,"a":1,"surah":"سُورَةُ الكَافِرُونَ","surah_en":"Al-Kaafiroon","start":"قُلْ يَٰٓأَيُّهَا","rest":"ٱلْكَٰفِرُونَ","full":"قُلْ يَٰٓأَيُّهَا ٱلْكَٰفِرُونَ","words":3,"hidden":1},{"s":110,"a":1,"surah":"سُورَةُ النَّصۡرِ","surah_en":"An-Nasr","start":"إِذَا جَآءَ نَصْرُ","rest":"ٱللَّهِ وَٱلْفَتْحُ","full":"إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ","words":5,"hidden":2},{"s":111,"a":1,"surah":"سُورَةُ المَسَدِ","surah_en":"Al-Masad","start":"تَبَّتْ يَدَآ أَبِى","rest":"لَهَبٍۢ وَتَبَّ","full":"تَبَّتْ يَدَآ أَبِى لَهَبٍۢ وَتَبَّ","words":5,"hidden":2},{"s":112,"a":1,"surah":"سُورَةُ الإِخۡلَاصِ","surah_en":"Al-Ikhlaas","start":"قُلْ هُوَ","rest":"ٱللَّهُ أَحَدٌ","full":"قُلْ هُوَ ٱللَّهُ أَحَدٌ","words":4,"hidden":2},{"s":113,"a":1,"surah":"سُورَةُ الفَلَقِ","surah_en":"Al-Falaq","start":"قُلْ أَعُوذُ","rest":"بِرَبِّ ٱلْفَلَقِ","full":"قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ","words":4,"hidden":2},{"s":114,"a":1,"surah":"سُورَةُ النَّاسِ","surah_en":"An-Naas","start":"قُلْ أَعُوذُ","rest":"بِرَبِّ ٱلنَّاسِ","full":"قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ","words":4,"hidden":2},{"s":95,"a":4,"surah":"سُورَةُ التِّينِ","surah_en":"At-Tin","start":"لَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ فِىٓ","rest":"أَحْسَنِ تَقْوِيمٍۢ","full":"لَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍۢ","words":6,"hidden":2},{"s":91,"a":7,"surah":"سُورَةُ الشَّمۡسِ","surah_en":"Ash-Shams","start":"وَنَفْسٍۢ وَمَا","rest":"سَوَّىٰهَا","full":"وَنَفْسٍۢ وَمَا سَوَّىٰهَا","words":3,"hidden":1},{"s":87,"a":14,"surah":"سُورَةُ الأَعۡلَىٰ","surah_en":"Al-A'laa","start":"قَدْ أَفْلَحَ","rest":"مَن تَزَكَّىٰ","full":"قَدْ أَفْلَحَ مَن تَزَكَّىٰ","words":4,"hidden":2}];
+var ARD='٠١٢٣٤٥٦٧٨٩';
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return ARD[+d];});}
+var $=function(id){return document.getElementById(id);};
+var order=[],i=0,score=0,answered=false,timer=null;
+var BEST='quiz-juz30-best';
+
+function shuffle(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t;}return a;}
+function screen(name){['start','quiz','end'].forEach(function(s){$(s).classList.toggle('show',s===name);});}
+function beep(f,d,type,when){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    window._ac=window._ac||new AC();
+    var ac=window._ac, t0=ac.currentTime+(when||0);
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type=type||'sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.001,t0); g.gain.linearRampToValueAtTime(0.07,t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+d);
+    o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+d+0.02);
+  }catch(e){}
+}
+function toast(msg){
+  var t=$('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},900);
+}
+function showBest(){
+  var b=0; try{b=parseInt(localStorage.getItem(BEST)||'0',10)||0;}catch(e){}
+  $('best').textContent=b>0?('أحسن نتيجة لحد دلوقتي: '+ar(b)+' من ٤٠'):'';
+}
+function start(){
+  order=shuffle(QS.slice()); i=0; score=0; $('score').textContent=ar(0);
+  screen('quiz'); render();
+}
+function render(){
+  answered=false;
+  var q=order[i];
+  $('surah').textContent=q.surah;
+  $('startTxt').textContent=q.start;
+  $('idx').textContent=ar(i+1);
+  $('total').textContent=ar(order.length);
+  $('fmax').textContent=ar(order.length);
+  $('pfill').style.width=(i/order.length*100)+'%';
+  $('answer').classList.remove('show');
+  $('next').hidden=true;
+  $('judge').style.display='grid';
+  $('right').disabled=false; $('wrong').disabled=false;
+}
+function nextQ(){
+  clearTimeout(timer);
+  i++;
+  if(i>=order.length){finish();return;}
+  render();
+}
+function correct(){
+  if(answered)return; answered=true;
+  score++; $('score').textContent=ar(score);
+  $('right').disabled=true; $('wrong').disabled=true;
+  beep(880,0.12); beep(1320,0.14,null,0.12);
+  toast('برافو! 🌟');
+  timer=setTimeout(nextQ,850);
+}
+function wrong(){
+  if(answered)return; answered=true;
+  beep(200,0.28,'triangle');
+  $('fullTxt').textContent=order[i].full;
+  $('answer').classList.add('show');
+  $('judge').style.display='none';
+  $('next').hidden=false;
+}
+function finish(){
+  screen('end');
+  $('final').textContent=ar(score);
+  var p=score/order.length, m;
+  if(p>=0.9)m='ما شاء الله! حفظك حلو أوي يا منى 💛';
+  else if(p>=0.7)m='برافو! باقي شوية وتخلّصي جزء عم كله 🌟';
+  else if(p>=0.4)m='كويسة! يلا نكرّر ونحسّن النتيجة 💪';
+  else m='ولا يهمك… نسمعها سوا ونعيد تاني 💛';
+  $('msg').textContent=m;
+  var best=0; try{best=parseInt(localStorage.getItem(BEST)||'0',10)||0;}catch(e){}
+  if(score>best){try{localStorage.setItem(BEST,String(score));}catch(e){}}
+  beep(660,0.12); beep(880,0.12,null,0.13); beep(1180,0.2,null,0.26);
+}
+function backToGames(){
+  try{
+    if(window.parent&&window.parent!==window){window.parent.location.hash='';return;}
+  }catch(e){}
+  location.href='./';
+}
+$('go').addEventListener('click',start);
+$('right').addEventListener('click',correct);
+$('wrong').addEventListener('click',wrong);
+$('next').addEventListener('click',nextQ);
+$('again').addEventListener('click',start);
+$('back').addEventListener('click',backToGames);
+document.addEventListener('keydown',function(e){
+  if(!$('quiz').classList.contains('show'))return;
+  if(e.key==='ArrowRight'||e.key==='1')correct();
+  else if(e.key==='ArrowLeft'||e.key==='2')wrong();
+  else if(e.key==='Enter'&&!$('next').hidden)nextQ();
+});
+showBest();
+</script>
+</body>
+</html>

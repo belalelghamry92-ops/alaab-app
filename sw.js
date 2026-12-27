@@ -1,5 +1,5 @@
-const CACHE='alaab-v2';
-const SHELL=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','app.js'];
+const CACHE='alaab-v3';
+const SHELL=['./','index.html','quiz.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','app.js'];
 const GAMES=['/alaab/','/bayan/'];
 
 self.addEventListener('install',e=>{
