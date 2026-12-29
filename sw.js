@@ -1,7 +1,7 @@
-const CACHE='alaab-v8';
+const CACHE='alaab-v9';
 const SHELL=['./','index.html','quiz.html',
   'manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','app.js'];
-const GAMES=['/alaab/','/bayan/','/mona/'];
+const GAMES=['/alaab/','/bayan/','/mona/','/bayan-run/'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>
