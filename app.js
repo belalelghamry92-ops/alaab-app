@@ -39,6 +39,7 @@
     if(h==='#mona')openGame('/alaab/');
     else if(h==='#mona-ucmas')openGame('/mona/');
     else if(h==='#bayan')openGame('/bayan/');
+    else if(h==='#bayan-run')openGame('/bayan-run/');
     else if(h==='#quiz')openGame('quiz.html');
     else closeGame();
   }
